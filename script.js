@@ -1,17 +1,25 @@
 
+// ==========================================
 // SUPABASE DATABASE CONNECTION
+// ==========================================
 
 const SUPABASE_URL = "https://ryohprznfaogstmrhheq.supabase.co";
 
-// Paste your Supabase Publishable key between the quotes
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wB9wrmTNXHnlB8f6u957nw_ee7AZePf";
+// Configure this key in index.html on the window, or in a meta tag named
+// "supabase-publishable-key". Never use the Supabase service-role key here.
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wB9wrmTNXHnlB8f6u957nw_ee7AZePf"
+    window.SUPABASE_PUBLISHABLE_KEY ||
+    document.querySelector('meta[name="supabase-publishable-key"]')?.content ||
+    "YOUR_EXISTING_PUBLISHABLE_KEY";
 
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
+const supabaseClient = window.supabase
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+    : null;
 
 
+// ==========================================
+// HTML ELEMENTS
+// ==========================================
 
 const startButton = document.getElementById("startButton");
 const questionArea = document.getElementById("questionArea");
@@ -30,15 +38,21 @@ const totalSteps = 9;
 let currentStep = 0;
 let answers = {};
 
+
+// ==========================================
+// QUESTIONS
+// ==========================================
+
 const questions = [
-{
-    field: "name",
-    title: "What should we call you?",
-    description: "Let's start with a little introduction.",
-    type: "text",
-    placeholder: "Enter your name...",
-    optional: false
-},
+
+    {
+        field: "name",
+        title: "What should we call you?",
+        description: "Let's start with a little introduction.",
+        type: "text",
+        placeholder: "Enter your name...",
+        optional: false
+    },
 
     {
         field: "experience",
@@ -111,17 +125,24 @@ const questions = [
 
 ];
 
-// START THE EXPERIENCE
+
+// ==========================================
+// START EXPERIENCE
+// ==========================================
 
 startButton.addEventListener("click", () => {
 
-    document.getElementById("experience").scrollIntoView({
-        behavior: "smooth"
+    reflectionForm.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
     });
 
 });
 
+
+// ==========================================
 // SAVE CURRENT ANSWER
+// ==========================================
 
 function saveCurrentAnswer() {
 
@@ -136,13 +157,17 @@ function saveCurrentAnswer() {
 
         answers[field] = selected ? selected.value : "";
 
-    } else if (question.type === "checkbox") {
+    }
+
+    else if (question.type === "checkbox") {
 
         answers[field] = questionArea.querySelector(
             "#anonymous"
         ).checked;
 
-    } else {
+    }
+
+    else {
 
         const input = questionArea.querySelector("[data-field]");
 
@@ -152,7 +177,10 @@ function saveCurrentAnswer() {
 
 }
 
+
+// ==========================================
 // RENDER QUESTION
+// ==========================================
 
 function renderQuestion() {
 
@@ -210,16 +238,21 @@ function renderQuestion() {
 
         fieldHTML = `
             <div class="experience-options">
+
                 ${question.options.map(([value, label]) => `
                     <label class="experience-option">
+
                         <input
                             type="radio"
                             name="experience"
                             value="${value}"
                         >
+
                         <span>${label}</span>
+
                     </label>
                 `).join("")}
+
             </div>
         `;
 
@@ -229,23 +262,29 @@ function renderQuestion() {
 
         fieldHTML = `
             <label class="anonymous-choice">
+
                 <input
                     type="checkbox"
                     id="anonymous"
                 >
 
                 <span>
+
                     <strong>Keep my response anonymous</strong>
+
                     <small>
                         Do not display my name with my response.
                     </small>
+
                 </span>
+
             </label>
         `;
 
     }
 
     questionArea.innerHTML = `
+
         <div class="question-content">
 
             <p class="question-number">
@@ -267,20 +306,24 @@ function renderQuestion() {
             </p>
 
         </div>
+
     `;
 
-    // Restore previously entered answer
+
+    // Restore previous answer
 
     if (question.type === "radio") {
 
         const previous = answers.experience;
 
         if (previous) {
+
             const option = questionArea.querySelector(
                 `input[value="${previous}"]`
             );
 
             if (option) option.checked = true;
+
         }
 
     }
@@ -303,7 +346,9 @@ function renderQuestion() {
 }
 
 
+// ==========================================
 // VALIDATE QUESTION
+// ==========================================
 
 function validateCurrentQuestion() {
 
@@ -313,7 +358,6 @@ function validateCurrentQuestion() {
 
     let valid = false;
 
-    // NAME FIELD - MANDATORY
     if (question.field === "name") {
 
         const input = questionArea.querySelector("[data-field]");
@@ -322,14 +366,12 @@ function validateCurrentQuestion() {
 
     }
 
-    // OPTIONAL QUESTIONS
     else if (question.optional || question.type === "checkbox") {
 
         valid = true;
 
     }
 
-    // RADIO QUESTIONS
     else if (question.type === "radio") {
 
         valid = Boolean(
@@ -340,7 +382,6 @@ function validateCurrentQuestion() {
 
     }
 
-    // TEXT QUESTIONS
     else {
 
         const input = questionArea.querySelector("[data-field]");
@@ -357,7 +398,6 @@ function validateCurrentQuestion() {
 
     }
 
-
     error.classList.add("hidden");
 
     return true;
@@ -365,7 +405,9 @@ function validateCurrentQuestion() {
 }
 
 
+// ==========================================
 // NEXT QUESTION
+// ==========================================
 
 nextButton.addEventListener("click", () => {
 
@@ -381,7 +423,9 @@ nextButton.addEventListener("click", () => {
 
         renderQuestion();
 
-    } else {
+    }
+
+    else {
 
         finishReflection();
 
@@ -389,7 +433,10 @@ nextButton.addEventListener("click", () => {
 
 });
 
+
+// ==========================================
 // PREVIOUS QUESTION
+// ==========================================
 
 backButton.addEventListener("click", () => {
 
@@ -403,48 +450,79 @@ backButton.addEventListener("click", () => {
 
 });
 
-// FINISH
 
-
+// ==========================================
 // FINISH AND SAVE TO SUPABASE
+// ==========================================
 
 async function finishReflection() {
 
     const originalButtonHTML = nextButton.innerHTML;
 
+    if (!supabaseClient) {
+        alert("Database Error: Supabase is not loaded. Please refresh the page.");
+        return;
+    }
+
+    if (!SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE_KEY === "YOUR_EXISTING_PUBLISHABLE_KEY") {
+        alert("Database Error: Supabase publishable key is not configured.");
+        return;
+    }
+
     nextButton.disabled = true;
+
     nextButton.innerHTML = "SAVING YOUR REFLECTION...";
 
     try {
 
-        // Separate name and anonymous preference
-        // from the remaining feedback answers
+        // Prepare database information
 
-        const {
-            name,
-            anonymous,
-            ...feedbackAnswers
-        } = answers;
+        const isAnonymous = Boolean(answers.anonymous);
 
-        // Save feedback to Supabase
+        const responseData = {
+
+            name: isAnonymous
+                ? "Anonymous"
+                : answers.name.trim(),
+
+            how_was_2026: answers.experience || null,
+
+            best_memory_2026: answers.memory || null,
+
+            biggest_lesson: answers.lesson || null,
+
+            what_made_you_happy: answers.happy || null,
+
+            what_made_you_sad: answers.sad || null,
+
+            what_would_you_change: answers.change || null,
+
+            message_for_2027: answers.message || null,
+
+            is_anonymous: isAnonymous
+
+        };
+
+
+        // Insert response into Supabase
 
         const { error } = await supabaseClient
             .from("feedback_responses")
-            .insert([
-                {
-                    name: name.trim(),
-                    answers: feedbackAnswers,
-                    is_anonymous: Boolean(anonymous)
-                }
-            ]);
+            .insert([responseData]);
 
-        // Check for database errors
+
+        // Check database error
 
         if (error) {
+
+            console.error("Supabase save error:", error);
+
             throw error;
+
         }
 
-        // Show success only after saving
+
+        // Show success screen
 
         reflectionForm.classList.add("hidden");
 
@@ -455,23 +533,36 @@ async function finishReflection() {
         stepCounter.innerHTML = '09 <span>/ 09</span>';
 
         successScreen.scrollIntoView({
+
             behavior: "smooth",
+
             block: "center"
+
         });
 
         console.log("Feedback saved successfully!");
 
-    } catch (error) {
 
-        console.error("Supabase save error:", error);
+    }
 
-        alert(
-            "Sorry! Your feedback could not be saved. Please try again."
+    catch (error) {
+
+        console.error(
+            "Supabase save error:",
+            JSON.stringify(error, null, 2)
         );
 
-    } finally {
+        alert(
+            "Database Error: " +
+            (error.message || "Please try again.")
+        );
+
+    }
+
+    finally {
 
         nextButton.disabled = false;
+
         nextButton.innerHTML = originalButtonHTML;
 
     }
@@ -479,25 +570,34 @@ async function finishReflection() {
 }
 
 
+// ==========================================
 // RESTART
+// ==========================================
 
 restartButton.addEventListener("click", () => {
 
     currentStep = 0;
 
     answers = {};
+
     reflectionForm.classList.remove("hidden");
 
     successScreen.classList.add("hidden");
 
     renderQuestion();
 
-    document.getElementById("experience").scrollIntoView({
-        behavior: "smooth"
+    reflectionForm.scrollIntoView({
+
+        behavior: "smooth",
+        block: "start"
+
     });
 
 });
 
-// INITIALIZE
+
+// ==========================================
+// INITIALIZE WEBSITE
+// ==========================================
 
 renderQuestion();
